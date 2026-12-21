@@ -4,6 +4,8 @@
 
 Order food using natural-language chat or an external Model Context Protocol (MCP) client. One commerce service enforces the same safety policy for the web agent and external MCP callers. This is a simulation: no real payment, restaurant or delivery integration.
 
+**Live submission:** [Genie web app](https://twiggy-genie-cppn.onrender.com) · [API docs](https://twiggy-genie-cppn.onrender.com/docs) · [Health](https://twiggy-genie-cppn.onrender.com/health) · MCP endpoint `https://twiggy-genie-cppn.onrender.com/mcp`.
+
 ## Quick start
 
 Python 3.12 is recommended.
@@ -35,6 +37,17 @@ export LLM_MODEL="YOUR_TOOL_CALLING_MODEL"
 Genie uses an OpenAI-compatible tool-calling request to extract meal-search hints. The model is not trusted with authorizing a purchase, removing restrictions, or setting a numeric budget or quantity: those are handled by deterministic parsing and business rules. All commerce calls go through an **actual official MCP Python SDK client** over Streamable HTTP. There is a no-key deterministic fallback, including multistep confirmation, quantity changes, safe swaps and clarification. Settings in `.env.example` are examples; export them or pass `--env-file .env` to Uvicorn (install python-dotenv if needed).
 
 The reported local evaluation used fallback mode, not an LLM provider. Set a real provider key and rerun before claiming LLM-mode results.
+
+## Test logins and reviewer access
+
+The deployed app supports public self-signup. There is no shared, pre-existing reviewer account; using a fresh account prevents other reviewers from interfering with the cart or order history.
+
+1. Open the [live web app](https://twiggy-genie-cppn.onrender.com) in an incognito/private window and click **Sign up**.
+2. Use a unique test email (for example, `reviewer-<random>@example.test`), any test password of at least eight characters, and the name `Reviewer`. These are signup instructions, not published account credentials.
+3. Set city to Hyderabad, diet to vegetarian, allergies to peanut and dairy, budget to ₹500, and a simulated delivery address. Sign out and sign back in with the credentials you just created.
+4. Try “I want veg dum biryani under ₹500 without peanuts or dairy.” A compatible preview should appear. Saying “yes” places a simulated order; no real payment occurs.
+
+Automated reviewers can instead obtain their own fresh bearer token using the required `POST https://twiggy-genie-cppn.onrender.com/api/eval/token` contract described below. The live database is persistent; no human or provider credentials are shared in the repo.
 
 ## External MCP client
 
@@ -145,6 +158,19 @@ For local PostgreSQL testing, set `DATABASE_URL` to a dedicated disposable test 
 Docker alternative: `docker build -t twiggy-genie . && docker run --rm -p 8000:8000 -v twiggy-data:/var/data -e DATABASE_PATH=/var/data/twiggy.sqlite twiggy-genie`.
 
 A deployment configuration is included. A public HTTPS deployment and provider key must be configured and verified before competition submission. A source repository by itself is not the live link.
+
+## AI usage log and participant verification
+
+AI-assisted development was permitted by the challenge. This log records how ChatGPT was used and what was verified; it is not a claim that the participant manually authored every line.
+
+| Date (IST) | AI-assisted work | Participant / verification |
+|---|---|---|
+| 21 Dec 2026 | Designed the commerce API, typed MCP tools, agent, UI, data import, and tests; generated and iterated implementation and documentation. | Reviewed the challenge brief and provided the official dataset and repository. |
+| 21 Dec 2026 | Diagnosed deployment issues, pinned dataset and dependencies, improved search, allergy-list parsing, ambiguous-intent handling, cart edits, and confirmation logic. | Configured Render and the Groq model; manually tested ordering, vegetarian profile, allergy exclusions, quantity changes, swaps, and the ₹2,000 confirmation flow. |
+| 21 Dec 2026 | Added PostgreSQL storage, per-user transaction locking, tests on both database engines, and CI configuration; documented limitations. | Created a Neon database and configured it on Render; redeployed. Live account/order persistence and the remote MCP SDK were verified. |
+| 21 Dec 2026 | Reviewed submission links, commit history, documentation, and common credential patterns; added this reviewer-access section and AI usage log. | Submission and the code-understanding walkthrough remain the participant's responsibility. |
+
+Real provider keys and database connection strings are configured as hosting environment variables, not committed. Evaluation results in this README are measured local deterministic-mode results, not hidden-test results or a live LLM benchmark.
 
 ## Limitations
 
