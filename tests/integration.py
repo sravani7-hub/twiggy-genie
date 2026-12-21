@@ -96,7 +96,8 @@ async def main():
         cart=(await h.get("/api/cart",headers=auth)).json()
         assert len(cart["items"])==1 and cart["total"]<=500 and cart["items"][0]["spice_level"]>=4
         assert "chicken biryani" in cart["items"][0]["name"].lower()
-        await chat("clear cart") # start a new budget-scoped cart
+        assert (await chat("Clear the cart."))["kind"]=="cart" # natural-language clear
+        assert not (await h.get("/api/cart",headers=auth)).json()["items"]
         assert (await chat("I want spicy chicken biryani under ₹1000."))["kind"]=="preview"
         assert (await chat("Make it two"))["kind"]=="preview"
         cart=(await h.get("/api/cart",headers=auth)).json()

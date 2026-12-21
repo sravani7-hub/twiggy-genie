@@ -178,8 +178,8 @@ async def respond(uid,token,text,emit):
                     else:
                         o=await call("cancel_order" if "cancel" in t else "track_order",order_id=oid)
                         reply=f"Order {o['order_id']}: {o['status']}.";kind="status"
-                elif t in ("clear cart","remove everything","empty cart"):
-                    await call("add_to_cart",action="clear");state.pop("confirmation_id",None);state.pop("filters",None);reply="Your cart is empty.";kind="cart"
+                elif re.fullmatch(r"(?:clear|empty)(?: the| my)? cart[!. ]*|remove everything[!. ]*",t):
+                    await call("add_to_cart",action="clear");state.pop("confirmation_id",None);state.pop("awaiting",None);state.pop("filters",None);state.pop("clarify_filters",None);reply="Your cart is empty.";kind="cart"
                 elif "usual" in t or "reorder" in t or "same as last" in t:
                     past=next((o for o in c.orders(uid) if o.status!="CANCELLED"),None)
                     if past is None:reply="I don't have a previous order to repeat. What would you like to eat?";kind="clarify"

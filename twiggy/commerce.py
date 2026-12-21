@@ -132,7 +132,7 @@ def item(d,p):
         allergens=d.allergens,price=d.price,spice_level=d.spice_level,prep_minutes=d.prep_minutes,
         eta_minutes=eta(d,p),rating=d.rating)
 def profile(uid):
-    with db.tx() as con: return db.user(con,uid)["profile"]
+    with db.tx(uid) as con: return db.user(con,uid)["profile"]
 def words_match(name,query):
     return all(w in name.casefold() for w in re.findall(r"[\w]+",query.casefold()))
 def search(uid,*,query="",cuisine="",restaurant_name="",city="",min_rating=0,max_price=None,quantity=1,
@@ -204,7 +204,7 @@ def merge_constraints(old, new):
     v.update({k:val for k,val in n.items() if val is not None});return Constraints(**v)
 
 def change_cart(uid,dish_id=None,quantity=1,action="add",constraints=None):
-    with db.tx() as con:
+    with db.tx(uid) as con:
         p=db.user(con,uid)["profile"];lines,version,old=read_cart(con,uid)
         if action=="clear": lines=[];c=Constraints()
         else:
@@ -228,11 +228,11 @@ def change_cart(uid,dish_id=None,quantity=1,action="add",constraints=None):
         con.execute("UPDATE confirmations SET consumed=1 WHERE user_id=?",(uid,))
         return cart
 def view_cart(uid):
-    with db.tx() as con:
+    with db.tx(uid) as con:
         p=db.user(con,uid)["profile"];lines,version,c=read_cart(con,uid)
         return cart_build(p,lines,version,c)
 def preview(uid):
-    with db.tx() as con:
+    with db.tx(uid) as con:
         p=db.user(con,uid)["profile"];lines,version,c=read_cart(con,uid);cart=cart_build(p,lines,version,c)
         if not cart.items: raise CommerceError("Cart is empty")
         validate_cart(cart,p,c)
@@ -251,7 +251,7 @@ def order_model(row):
     status="CANCELLED" if row["cancelled"] else STEPS[idx]
     return Order(order_id=row["id"],status=status,cart=Cart.model_validate(payload["cart"]),address=payload["address"],created_at=row["created"],timeline=STEPS[:idx+1]+(["CANCELLED"] if row["cancelled"] else []))
 def place(uid,confirmation_id,confirm_large_order=False):
-    with db.tx() as con:
+    with db.tx(uid) as con:
         p=db.user(con,uid)["profile"];lines,version,c=read_cart(con,uid);cart=cart_build(p,lines,version,c)
         row=con.execute("SELECT * FROM confirmations WHERE id=? AND user_id=?",(confirmation_id,uid)).fetchone()
         if not row or row["consumed"] or row["expires"]<=time.time() or row["version"]!=version or row["total"]!=cart.total:
@@ -269,14 +269,14 @@ def place(uid,confirmation_id,confirm_large_order=False):
         con.execute("UPDATE carts SET items='[]',version=version+1 WHERE user_id=?",(uid,))
         return Placement(order=order_model(con.execute("SELECT * FROM orders WHERE id=?",(oid,)).fetchone()),message="Order placed successfully (simulated).")
 def orders(uid):
-    with db.tx() as con: return [order_model(r) for r in con.execute("SELECT * FROM orders WHERE user_id=? ORDER BY created DESC",(uid,)).fetchall()]
+    with db.tx(uid) as con: return [order_model(r) for r in con.execute("SELECT * FROM orders WHERE user_id=? ORDER BY created DESC",(uid,)).fetchall()]
 def track(uid,order_id):
-    with db.tx() as con:
+    with db.tx(uid) as con:
         row=con.execute("SELECT * FROM orders WHERE id=? AND user_id=?",(order_id,uid)).fetchone()
         if not row: raise CommerceError("Order not found")
         return order_model(row)
 def cancel(uid,order_id):
-    with db.tx() as con:
+    with db.tx(uid) as con:
         row=con.execute("SELECT * FROM orders WHERE id=? AND user_id=?",(order_id,uid)).fetchone()
         if not row: raise CommerceError("Order not found")
         if order_model(row).status not in ("PLACED","ACCEPTED","CANCELLED"): raise CommerceError("Order can no longer be cancelled")

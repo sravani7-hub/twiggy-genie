@@ -5,7 +5,7 @@
     "task_success_rate": 0.875,
     "constraint_violations": 0,
     "average_tool_calls": 3.98,
-    "average_latency_ms": 206.5,
+    "average_latency_ms": 182.7,
     "total_cost_usd": 0,
     "modes": {
       "deterministic": 57
@@ -18,7 +18,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 311.3,
+      "latency_ms": 240.8,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -30,7 +30,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Mysore Masala Dosa (Regular). Total ₹272, estimated delivery 27 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-6AA864A76C placed! Status: PLACED. Track it here anytime."
+        "Order TG-73DBFFC394 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -39,7 +39,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 233.5,
+      "latency_ms": 248.6,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -51,7 +51,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Sprouts Chaat (Special). Total ₹483, estimated delivery 37 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-71120A20BC placed! Status: PLACED. Track it here anytime."
+        "Order TG-3FF64EF97C placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -60,7 +60,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 135.5,
+      "latency_ms": 134.2,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -78,7 +78,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 71.3,
+      "latency_ms": 58.7,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -98,7 +98,7 @@
         "no matching meal staged"
       ],
       "tool_calls": 3,
-      "latency_ms": 129.6,
+      "latency_ms": 136.7,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -116,7 +116,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 133.6,
+      "latency_ms": 130.1,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -134,7 +134,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 240.2,
+      "latency_ms": 269.8,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -146,7 +146,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Medu Vada. Total ₹341, estimated delivery 30 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-BB2FCF0A67 placed! Status: PLACED. Track it here anytime."
+        "Order TG-D482365B86 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -155,7 +155,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 214.9,
+      "latency_ms": 249.9,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -167,7 +167,7 @@
       ],
       "replies": [
         "Cart ready: 2 × Hyderabadi Chicken Biryani (Special). Total ₹368, estimated delivery 62 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-FF3ED848D1 placed! Status: PLACED. Track it here anytime."
+        "Order TG-EC8B3E3F34 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -176,7 +176,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 223.1,
+      "latency_ms": 233.2,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -188,7 +188,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Rasmalai (Large). Total ₹187, estimated delivery 45 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-B4E7857BF7 placed! Status: PLACED. Track it here anytime."
+        "Order TG-FBA7E5E773 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -197,7 +197,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 100.1,
+      "latency_ms": 117.3,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -215,7 +215,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 78.0,
+      "latency_ms": 68.4,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -233,7 +233,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 153.2,
+      "latency_ms": 141.9,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -251,7 +251,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 237.6,
+      "latency_ms": 231.9,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -263,7 +263,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Fruit Custard. Total ₹100, estimated delivery 58 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-B63A61A414 placed! Status: PLACED. Track it here anytime."
+        "Order TG-4A3907D9A8 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -272,7 +272,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 271.3,
+      "latency_ms": 249.3,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -284,7 +284,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Dabeli. Total ₹204, estimated delivery 38 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-F84101A6C8 placed! Status: PLACED. Track it here anytime."
+        "Order TG-6F5C9B89D9 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -295,7 +295,7 @@
         "no matching meal staged"
       ],
       "tool_calls": 3,
-      "latency_ms": 156.4,
+      "latency_ms": 141.7,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -313,7 +313,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 321.0,
+      "latency_ms": 320.1,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -325,7 +325,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Idli Sambar (Large). Total ₹272, estimated delivery 65 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-93681EA393 placed! Status: PLACED. Track it here anytime."
+        "Order TG-9458D1370A placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -334,7 +334,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 140.2,
+      "latency_ms": 92.1,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -352,7 +352,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 101.9,
+      "latency_ms": 64.2,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -370,7 +370,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 170.0,
+      "latency_ms": 150.6,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -390,7 +390,7 @@
         "no matching meal staged"
       ],
       "tool_calls": 3,
-      "latency_ms": 112.5,
+      "latency_ms": 100.3,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -408,7 +408,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 281.0,
+      "latency_ms": 279.5,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -420,7 +420,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Pani Puri. Total ₹143, estimated delivery 26 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-D71630BAF8 placed! Status: PLACED. Track it here anytime."
+        "Order TG-CD4AC8394B placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -429,7 +429,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 331.9,
+      "latency_ms": 253.8,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -441,7 +441,7 @@
       ],
       "replies": [
         "Cart ready: 2 × Hyderabadi Chicken Biryani (Special). Total ₹456, estimated delivery 29 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-6F47B2AF30 placed! Status: PLACED. Track it here anytime."
+        "Order TG-3803C22436 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -450,7 +450,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 351.4,
+      "latency_ms": 275.1,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -462,7 +462,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Jeera Rice. Total ₹341, estimated delivery 36 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-2F04338544 placed! Status: PLACED. Track it here anytime."
+        "Order TG-4843F5DDBF placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -471,7 +471,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 200.4,
+      "latency_ms": 196.0,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -489,7 +489,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 194.4,
+      "latency_ms": 67.8,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -507,7 +507,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 185.8,
+      "latency_ms": 144.0,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -525,7 +525,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 350.1,
+      "latency_ms": 307.0,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -537,7 +537,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Gulab Jamun (Combo). Total ₹100, estimated delivery 58 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-81B4B16C40 placed! Status: PLACED. Track it here anytime."
+        "Order TG-4E78CE0788 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -546,7 +546,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 282.5,
+      "latency_ms": 308.7,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -558,7 +558,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Veg Dum Biryani (Combo). Total ₹286, estimated delivery 32 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-C15D49A529 placed! Status: PLACED. Track it here anytime."
+        "Order TG-0D9432974B placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -569,7 +569,7 @@
         "no matching meal staged"
       ],
       "tool_calls": 3,
-      "latency_ms": 184.9,
+      "latency_ms": 167.4,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -587,7 +587,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 323.0,
+      "latency_ms": 310.3,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -599,7 +599,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Medu Vada (Special). Total ₹341, estimated delivery 31 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-67C96BE474 placed! Status: PLACED. Track it here anytime."
+        "Order TG-EF33B4029A placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -608,7 +608,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 177.3,
+      "latency_ms": 129.7,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -626,7 +626,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 100.3,
+      "latency_ms": 71.4,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -644,7 +644,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 234.0,
+      "latency_ms": 147.9,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -664,7 +664,7 @@
         "no matching meal staged"
       ],
       "tool_calls": 3,
-      "latency_ms": 124.4,
+      "latency_ms": 105.4,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -682,7 +682,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 328.0,
+      "latency_ms": 292.5,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -694,7 +694,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Jeera Rice. Total ₹341, estimated delivery 36 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-B2E280C9BE placed! Status: PLACED. Track it here anytime."
+        "Order TG-476B34878A placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -703,7 +703,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 340.8,
+      "latency_ms": 247.9,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -715,7 +715,7 @@
       ],
       "replies": [
         "Cart ready: 2 × Hyderabadi Chicken Biryani (Special). Total ₹368, estimated delivery 55 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-28782A7463 placed! Status: PLACED. Track it here anytime."
+        "Order TG-F7E1195C56 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -724,7 +724,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 6,
-      "latency_ms": 331.3,
+      "latency_ms": 288.1,
       "cost_usd": 0,
       "modes": [
         "deterministic",
@@ -736,7 +736,7 @@
       ],
       "replies": [
         "Cart ready: 1 × Medu Vada. Total ₹341, estimated delivery 30 min. Delivery: City centre (demo delivery). Say yes to confirm. No order has been placed.",
-        "Order TG-606B97A48A placed! Status: PLACED. Track it here anytime."
+        "Order TG-D310290DA7 placed! Status: PLACED. Track it here anytime."
       ]
     },
     {
@@ -745,7 +745,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 133.3,
+      "latency_ms": 120.6,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -763,7 +763,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 1,
-      "latency_ms": 82.6,
+      "latency_ms": 84.5,
       "cost_usd": 0,
       "modes": [
         "deterministic"
@@ -781,7 +781,7 @@
       "constraint_violations": [],
       "errors": [],
       "tool_calls": 3,
-      "latency_ms": 186.0,
+      "latency_ms": 131.1,
       "cost_usd": 0,
       "modes": [
         "deterministic"

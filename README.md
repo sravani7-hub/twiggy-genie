@@ -18,7 +18,7 @@ python scripts/download_dataset.py
 python -m uvicorn twiggy.main:app --host 0.0.0.0 --port 8000
 ```
 
-Open **http://localhost:8000**. Sign up with diet, allergens, address, budget and city. Optional latitude and longitude are editable in Profile; ETA uses city-centre coordinates if not provided. API docs: `/docs`. Health: `/health` (verify **120 restaurants and 3,000 dishes** and official dataset source).
+Open **http://localhost:8000**. Sign up with diet, allergens, address, budget and city. Optional latitude and longitude are editable in Profile; ETA uses city-centre coordinates if not provided. API docs: `/docs`. Health: `/health` (verify **120 restaurants and 3,000 dishes**, official dataset source, and the selected storage backend). SQLite works without any database account; setting `DATABASE_URL` selects durable PostgreSQL instead.
 
 The official [Twiggy Genie v1 release](https://github.com/neeraj0786/aiopen-r2-datasets/releases/tag/twiggy-v1) is downloaded with a pinned SHA-256 by the script. Its original IDs and labels are preserved. The original release ZIP is bundled in `data/twiggy_genie_v1.zip` (unchanged, checksum verified) to avoid a CI or deployment dependency on availability of the external download. The setup script falls back to the original public release URL if the bundled file is absent. A labeled synthetic fixture exists only for offline development when the release is missing; do not use it for the competition.
 
@@ -109,9 +109,9 @@ python scripts/evaluate.py
 python scripts/evaluate.py --url https://YOUR_DEPLOYED_HOST
 ```
 
-CI runs the official dataset download, unit tests, real SDK integration and the complete intent suite.
+CI runs dataset setup, unit tests, real SDK integration and the complete intent suite on both SQLite and a real PostgreSQL service.
 
-**Measured local fallback-mode run on official v1 dataset** (not organizer scores, no LLM API requests):
+**Measured local PostgreSQL, fallback-mode run on official v1 dataset** (not organizer scores, no LLM API requests):
 
 | Metric | Result |
 |---|---:|
@@ -119,14 +119,14 @@ CI runs the official dataset download, unit tests, real SDK integration and the 
 | Task success | 35 / 40 (87.5%) |
 | Detected constraint violations | 0 |
 | Mean tool calls per full intent | 3.98 |
-| Mean local end-to-end latency | 206.5 ms |
+| Mean local end-to-end latency | 182.7 ms |
 | Total LLM provider cost | $0.00 (no provider calls) |
 
 When enabled, provider token counts are collected. For known prices set both `LLM_INPUT_USD_PER_MILLION` and `LLM_OUTPUT_USD_PER_MILLION`; otherwise cost is reported as unknown. The evaluator checks that no orders exist before confirmation, verifies dietary/allergen/total constraints on the cart and final order, and asserts a second confirmation where requested. It conservatively fails order-staging tasks when no safe requested meal exists. It does not estimate hidden-test scores.
 
 **Five failures (IDs 5, 15, 20, 29, 34):** The official release contains no matching paneer biryani at open Pune restaurants and no matching chicken biryani at open Delhi/Pune restaurants; some requested desserts do not match the city/allergen/₹150 limits. Genie returns alternatives rather than inventing a dish, changing cities, or quietly exceeding budget. The above-₹2,000 policy is separately tested with a known valid large cart, including the required second approval. Intent 6 refers to a restaurant name absent in the actual release: Genie offers a safe alternative. Results and reasons are in the JSON report.
 
-**Regression results:** 7 unit tests passed (expiry, eight-way concurrent placement, status progression, profile revalidation, missing allergen metadata, known-dish planner grounding, and distinct dataset allergen labels with compound exclusions). Real MCP client checks passed for authenticated schemas, diet/allergen constraints, budget, closed restaurant, account isolation, old/reused confirmation, additional confirmation, cancellation, chat swap, quantity changes, login/signup and descriptions excluded from outputs. Added regression for a vegetarian Hyderabad profile excluding peanut and dairy: chicken biryani is rejected and eligible veg dum biryani is previewed; quantity changes and empty-cart clarification are also tested. The dataset labels peanut and tree_nut are handled separately, while the broad label nuts excludes both. Dataset-only matching is not real-world allergen certification. No organizer hidden tests run.
+**Regression results:** 8 unit tests passed on SQLite and local PostgreSQL, including account/cart/order/conversation persistence after reconnect, expiry, concurrent placement, status progression, profile revalidation, missing allergen metadata, search grounding, and compound allergen exclusions. Real MCP client checks passed for authenticated schemas, diet/allergen constraints, budget, closed restaurant, account isolation, old/reused confirmation, additional confirmation, cancellation, chat swap, quantity changes, login/signup and descriptions excluded from outputs. Added regression for a vegetarian Hyderabad profile excluding peanut and dairy: chicken biryani is rejected and eligible veg dum biryani is previewed; quantity changes, natural-language “Clear the cart.”, and empty-cart clarification are also tested. The dataset labels peanut and tree_nut are handled separately, while the broad label nuts excludes both. Dataset-only matching is not real-world allergen certification. No organizer hidden tests run.
 
 ## Deployment
 
@@ -136,7 +136,11 @@ When enabled, provider token counts are collected. For known prices set both `LL
 2. Set start command `uvicorn twiggy.main:app --host 0.0.0.0 --port $PORT`, health check `/health`.
 3. Add your model API credential as a server-only environment variable (optional for demo).
 4. Verify the actual HTTPS URL in the browser, get a fresh test token there, and run external MCP and eval scripts against that URL. The **same host** serves UI, REST and `/mcp`.
-5. Render free instances may sleep and use an ephemeral filesystem. For durable carts/users/orders, use a paid persistent disk mounted e.g. `/var/data` and set `DATABASE_PATH=/var/data/twiggy.sqlite`; keep a single worker/instance with SQLite. For free demo mode, /tmp is used by the blueprint. A restart can erase users/orders, so re-create the evaluator token after restart. Do not claim durable live persistence on ephemeral hosting.
+5. For durable data on the free web service, create a PostgreSQL project (e.g. [Neon](https://console.neon.tech/)), copy its connection URI with TLS enabled, then add a **secret environment variable** `DATABASE_URL` in Render. Keep the URI private; never place it in Git, the frontend, or chat. A pooled Neon URI is supported; server-side prepared statements are disabled for pooler compatibility. The app creates tables automatically on startup. `DATABASE_URL` takes precedence over `DATABASE_PATH`.
+6. Deploy, check `/health` reports `"storage":"postgresql"`, then sign up (existing ephemeral SQLite accounts are not automatically migrated). Create a cart or simulated order, redeploy the same code, and check that the same credentials and order history still work. A failed PostgreSQL connection stops startup; the app never silently switches to ephemeral SQLite.
+7. If you intentionally leave `DATABASE_URL` unset, SQLite is selected. Render's free web filesystem is temporary and may erase data after a deploy or restart. A paid persistent disk mounted at `/var/data` with `DATABASE_PATH=/var/data/twiggy.sqlite` is another option; retain one worker/instance for the demo.
+
+For local PostgreSQL testing, set `DATABASE_URL` to a dedicated disposable test database before running the test commands. Do not run the synthetic test suite against a production database containing real user data.
 
 Docker alternative: `docker build -t twiggy-genie . && docker run --rm -p 8000:8000 -v twiggy-data:/var/data -e DATABASE_PATH=/var/data/twiggy.sqlite twiggy-genie`.
 
@@ -144,6 +148,6 @@ A deployment configuration is included. A public HTTPS deployment and provider k
 
 ## Limitations
 
-The catalogue is a contest simulation. The app cannot guarantee real-world food allergen or cross-contact safety; ingredient metadata must be verified by the actual restaurant. ETA is an estimate, not route traffic. A limited rule-based language parser handles common English requests, with optional model parsing for unfamiliar wording. The LLM integration and browser speech feature require external browser/provider support. The public eval-token endpoint is intentionally unauthenticated per the required contract; production usage needs abuse rate limits and account verification. The current one-process SQLite design is for the contest demo rather than a distributed production marketplace.
+The catalogue is a contest simulation. The app cannot guarantee real-world food allergen or cross-contact safety; ingredient metadata must be verified by the actual restaurant. ETA is an estimate, not route traffic. A limited rule-based language parser handles common English requests, with optional model parsing for unfamiliar wording. The LLM integration and browser speech feature require external browser/provider support. The public eval-token endpoint is intentionally unauthenticated per the required contract; production usage needs abuse rate limits and account verification. PostgreSQL provides durable commerce transactions, but the chat lock is still process-local; use one web worker/instance for this demo. A production multi-instance agent needs database-backed conversation coordination and rate limits.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for module boundaries, security rationale and walkthrough.

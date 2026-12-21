@@ -12,6 +12,8 @@ from twiggy.catalog import allergens
 class SafetyTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):db.init()
+    @classmethod
+    def tearDownClass(cls):db.shutdown()
     def setUp(self):
         self.p=c.Profile(city="Bengaluru",budget=500,allergens=["peanut"]).model_dump()
         self.uid=db.authenticate(db.create_user(self.p))
@@ -41,6 +43,24 @@ class SafetyTest(unittest.TestCase):
         self.assertFalse(c.eligible(dish,{**p,"allergens":["nuts"]},c.Constraints()))
         self.assertFalse(c.eligible(dish.model_copy(update={"allergens":["peanut"]}),p,c.Constraints()))
         self.assertFalse(c.eligible(dish.model_copy(update={"allergens":["dairy"]}),p,c.Constraints()))
+    def test_persistence_after_reconnect(self):
+        email="persist-"+__import__("secrets").token_hex(8)+"@example.test"
+        token=db.create_user(self.p,email=email,password="testPassword123")
+        uid=db.authenticate(token)
+        dish=c.search(uid,max_price=250).restaurants[0].matches[0]
+        c.change_cart(uid,dish.dish_id,1)
+        placed=c.place(uid,c.preview(uid).confirmation_id).order
+        c.change_cart(uid,dish.dish_id,1)
+        db.save_conversation(uid,[{"role":"user","text":"hello"}],{"last_order":placed.order_id})
+        db.shutdown()
+        db.init()
+        self.assertEqual(db.authenticate(token),uid)
+        self.assertEqual(db.authenticate(db.login(email,"testPassword123")),uid)
+        self.assertEqual(c.orders(uid)[0].order_id,placed.order_id)
+        self.assertEqual(c.view_cart(uid).items[0].dish_id,dish.dish_id)
+        self.assertEqual(db.conversation(uid)[1]["last_order"],placed.order_id)
+        with self.assertRaises(db.DuplicateEmail):
+            db.create_user(self.p,email=email,password="testPassword123")
     def test_expiry(self):
         pr=c.preview(self.uid)
         with db.tx() as con:con.execute("UPDATE confirmations SET expires=? WHERE id=?",(time.time()-1,pr.confirmation_id))

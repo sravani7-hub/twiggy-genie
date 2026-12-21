@@ -1,6 +1,6 @@
 """HTTP endpoints, authenticated MCP mount and streaming Genie web API."""
 from contextlib import asynccontextmanager
-import asyncio, json, sqlite3, os
+import asyncio, json, os
 from pathlib import Path
 from fastapi import FastAPI, Depends, HTTPException, Request, Header
 from fastapi.responses import JSONResponse, StreamingResponse, FileResponse
@@ -12,8 +12,11 @@ from .mcp_server import mcp, mcp_app
 
 @asynccontextmanager
 async def lifespan(app):
-    db.init()
-    async with mcp.session_manager.run(): yield
+    try:
+        db.init()
+        async with mcp.session_manager.run(): yield
+    finally:
+        db.shutdown()
 
 app=FastAPI(title="Twiggy Genie Commerce API",version="1.0.0",lifespan=lifespan)
 
@@ -46,7 +49,7 @@ def bearer(authorization:str|None=Header(default=None)):
 def uid(auth=Depends(bearer)):return auth[0]
 
 @app.get("/health")
-def health():return {"status":"ok","catalogue":c.CATALOG.source,"restaurants":len(c.RESTAURANTS),"dishes":len(c.DISHES)}
+def health():return {"status":"ok","catalogue":c.CATALOG.source,"restaurants":len(c.RESTAURANTS),"dishes":len(c.DISHES),"storage":db.backend()}
 
 @app.post("/api/eval/token")
 def eval_token(profile:c.Profile):
@@ -54,7 +57,7 @@ def eval_token(profile:c.Profile):
 @app.post("/api/auth/signup")
 def signup(data:Signup):
     try:token=db.create_user(data.profile.model_dump(),data.name.strip(),data.email.strip().lower(),data.password)
-    except sqlite3.IntegrityError:raise HTTPException(409,"Email already registered")
+    except db.DuplicateEmail:raise HTTPException(409,"Email already registered")
     return {"token":token}
 @app.post("/api/auth/login")
 def login(data:Login):
@@ -63,14 +66,14 @@ def login(data:Login):
     return {"token":token}
 @app.post("/api/auth/logout")
 def logout(auth=Depends(bearer)):
-    with db.tx() as con:con.execute("DELETE FROM tokens WHERE digest=?",(db.token_digest(auth[1]),))
+    with db.tx(auth[0]) as con:con.execute("DELETE FROM tokens WHERE digest=?",(db.token_digest(auth[1]),))
     return {"ok":True}
 @app.get("/api/profile")
 def get_profile(user_id=Depends(uid)):
-    with db.tx() as con:return db.user(con,user_id)
+    with db.tx(user_id) as con:return db.user(con,user_id)
 @app.put("/api/profile")
 def update_profile(profile:c.Profile,user_id=Depends(uid)):
-    with db.tx() as con:
+    with db.tx(user_id) as con:
         con.execute("UPDATE users SET profile=? WHERE id=?",(profile.model_dump_json(),user_id))
         # Restriction/address changes invalidate any pending confirmation and clear old cart.
         con.execute("UPDATE carts SET items='[]',version=version+1 WHERE user_id=?",(user_id,))
