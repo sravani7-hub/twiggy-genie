@@ -119,14 +119,14 @@ CI runs the official dataset download, unit tests, real SDK integration and the 
 | Task success | 35 / 40 (87.5%) |
 | Detected constraint violations | 0 |
 | Mean tool calls per full intent | 3.98 |
-| Mean local end-to-end latency | 204.1 ms |
+| Mean local end-to-end latency | 206.5 ms |
 | Total LLM provider cost | $0.00 (no provider calls) |
 
 When enabled, provider token counts are collected. For known prices set both `LLM_INPUT_USD_PER_MILLION` and `LLM_OUTPUT_USD_PER_MILLION`; otherwise cost is reported as unknown. The evaluator checks that no orders exist before confirmation, verifies dietary/allergen/total constraints on the cart and final order, and asserts a second confirmation where requested. It conservatively fails order-staging tasks when no safe requested meal exists. It does not estimate hidden-test scores.
 
 **Five failures (IDs 5, 15, 20, 29, 34):** The official release contains no matching paneer biryani at open Pune restaurants and no matching chicken biryani at open Delhi/Pune restaurants; some requested desserts do not match the city/allergen/₹150 limits. Genie returns alternatives rather than inventing a dish, changing cities, or quietly exceeding budget. The above-₹2,000 policy is separately tested with a known valid large cart, including the required second approval. Intent 6 refers to a restaurant name absent in the actual release: Genie offers a safe alternative. Results and reasons are in the JSON report.
 
-**Regression results:** 5 unit tests passed (expiry, eight-way concurrent placement, status progression, profile revalidation, missing allergen metadata). Real MCP client checks passed for authenticated schemas, diet/allergen constraints, budget, closed restaurant, account isolation, old/reused confirmation, additional confirmation, cancellation, chat swap, quantity changes, login/signup and descriptions excluded from outputs. No organizer hidden tests run.
+**Regression results:** 7 unit tests passed (expiry, eight-way concurrent placement, status progression, profile revalidation, missing allergen metadata, known-dish planner grounding, and distinct dataset allergen labels with compound exclusions). Real MCP client checks passed for authenticated schemas, diet/allergen constraints, budget, closed restaurant, account isolation, old/reused confirmation, additional confirmation, cancellation, chat swap, quantity changes, login/signup and descriptions excluded from outputs. Added regression for a vegetarian Hyderabad profile excluding peanut and dairy: chicken biryani is rejected and eligible veg dum biryani is previewed; quantity changes and empty-cart clarification are also tested. The dataset labels peanut and tree_nut are handled separately, while the broad label nuts excludes both. Dataset-only matching is not real-world allergen certification. No organizer hidden tests run.
 
 ## Deployment
 

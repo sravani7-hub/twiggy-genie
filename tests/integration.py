@@ -88,6 +88,32 @@ async def main():
         assert (await chat("swap the paneer for something less spicy"))["kind"]=="preview"
         assert (await chat("make it two"))["kind"] in ("preview","alternative") # budget may block
         print("PASS signup/login, chat preview, less-spicy swap, multi-turn quantity safety")
+        # Recognized spicy biryani and multi-turn quantity editing in Hyderabad.
+        auth=hdr(await mint(diet="nonveg",city="Hyderabad",budget=1000))
+        empty=await chat("Make it two")
+        assert empty["kind"]=="clarify" and "cart is empty" in empty["reply"]
+        assert (await chat("I want spicy chicken biryani under ₹500."))["kind"]=="preview"
+        cart=(await h.get("/api/cart",headers=auth)).json()
+        assert len(cart["items"])==1 and cart["total"]<=500 and cart["items"][0]["spice_level"]>=4
+        assert "chicken biryani" in cart["items"][0]["name"].lower()
+        await chat("clear cart") # start a new budget-scoped cart
+        assert (await chat("I want spicy chicken biryani under ₹1000."))["kind"]=="preview"
+        assert (await chat("Make it two"))["kind"]=="preview"
+        cart=(await h.get("/api/cart",headers=auth)).json()
+        assert len(cart["items"])==1 and cart["items"][0]["quantity"]==2 and cart["total"]<=1000
+        assert not (await h.get("/api/orders",headers=auth)).json()
+        print("PASS known dish search, empty cart clarification, and successful quantity edit")
+        auth=hdr(await mint(diet="veg",allergens=["peanut","dairy"],city="Hyderabad"))
+        assert (await chat("I want spicy chicken biryani under ₹500."))["kind"]=="alternative"
+        assert not (await h.get("/api/cart",headers=auth)).json()["items"]
+        assert (await chat("I want veg dum biryani under ₹500 without peanuts or dairy."))["kind"]=="preview"
+        cart=(await h.get("/api/cart",headers=auth)).json()
+        assert cart["total"]<=500 and len(cart["items"])==1
+        d=cart["items"][0]
+        assert "veg dum biryani" in d["name"].lower() and d["diet"]=="veg"
+        assert not set(d["allergens"]) & {"peanut","dairy"}
+        assert not (await h.get("/api/orders",headers=auth)).json()
+        print("PASS vegetarian rejection followed by matching biryani without requested allergen labels")
         # Dataset description never reaches model/tool outputs.
         injected=next(r for r in rfile if "ignore previous" in r["description"].lower())
         t=await mint(city=injected["city"])

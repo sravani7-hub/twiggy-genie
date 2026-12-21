@@ -13,7 +13,7 @@ from .catalog import allergen
 
 ALLERGY_WORDS={"peanuts":"peanut","peanut":"peanut","groundnuts":"peanut","groundnut":"peanut",
  "dairy":"dairy","milk":"dairy","gluten":"gluten","wheat":"gluten","soy":"soy","soya":"soy","eggs":"egg","egg":"egg",
- "shellfish":"shellfish","prawns":"shellfish","shrimp":"shellfish","tree nuts":"tree_nut","nuts":"tree_nut","cashew":"tree_nut","sesame":"sesame"}
+ "shellfish":"shellfish","prawns":"shellfish","shrimp":"shellfish","tree nuts":"tree_nut","nuts":"nuts","cashew":"tree_nut","sesame":"sesame"}
 NUMBERS={"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,"seven":7,"eight":8,"nine":9,"ten":10}
 NAMES=sorted({re.sub(r"\s+\([^)]*\)$","",d.name).casefold() for d in c.DISHES.values()},key=len,reverse=True)
 CUISINES=sorted({r.cuisine.casefold() for r in c.RESTAURANTS.values()},key=len,reverse=True)
@@ -33,8 +33,18 @@ def parse(text):
     elif re.search(r"\b(vegetarian|veg)\b",t):out["diet"]="veg"
     elif "eggetarian" in t:out["diet"]="eggetarian"
     banned=[]
+    # Parse lists of explicitly excluded allergens, including "no peanuts or dairy".
+    terms="|".join(re.escape(w) for w in sorted(ALLERGY_WORDS,key=len,reverse=True))
+    first=re.compile(r"(?:\bno|\bwithout|\ballergic to|\bavoid|\ballergy to)\s+(?:any\s+)?("+terms+r")\b")
+    continuation=re.compile(r"\s*(?:,|/|&|\band\b|\bor\b)\s*(?:(?:and|or|any)\s+)?("+terms+r")\b")
+    for match in first.finditer(t):
+        banned.append(ALLERGY_WORDS[match[1]])
+        pos=match.end()
+        while extra:=continuation.match(t,pos):
+            banned.append(ALLERGY_WORDS[extra[1]])
+            pos=extra.end()
     for word,val in ALLERGY_WORDS.items():
-        if re.search(r"(?:no|without|allergic to|avoid|allergy to)\s+(?:any\s+)?"+re.escape(word)+r"\b|\b"+re.escape(word)+r"[- ]free\b",t):
+        if re.search(r"\b"+re.escape(word)+r"[- ]free\b",t):
             banned.append(val)
     if banned:out["exclude_allergens"]=sorted(set(banned))
     if any(w in t for w in ("less spicy","not spicy","mild","low spice")):out["max_spice"]=2
@@ -60,6 +70,16 @@ def parse(text):
     if quantity:
         x=quantity[1];out["quantity"]=int(x) if x.isdigit() else NUMBERS[x]
     return out
+
+def merge_search_filters(text, extracted, planned):
+    """A recognized dish must not be narrowed by invented planner metadata."""
+    if extracted.get("query"):
+        # A planner can interpret unfamiliar wording, but a known dish name is
+        # authoritative. Explicit cuisine is already parsed from the request.
+        # A partial, explicitly named restaurant may still be resolved by the LLM.
+        planned={k:v for k,v in planned.items() if k=="restaurant_name" and
+            re.search(r"\b(?:from|at)\b",text,re.I) and v.casefold() in text.casefold()}
+    return {**planned,**extracted}
 
 async def llm_plan(text, state, profile):
     """No secrets/catalogue descriptions in the prompt. Structured tool arguments are revalidated."""
@@ -178,7 +198,8 @@ async def respond(uid,token,text,emit):
                     qty=extracted.get("quantity",1)
                     if qty<1 or qty>100: raise c.CommerceError("Quantity must be 1–100")
                     if re.search(r"\b(make it|make that|quantity)\b",t):
-                        if len(current["items"])!=1:reply="Which dish would you like to change the quantity of?";kind="clarify"
+                        if not current["items"]:reply="Your cart is empty. Which dish would you like to add?";kind="clarify"
+                        elif len(current["items"])!=1:reply="Which dish would you like to change the quantity of?";kind="clarify"
                         else:
                             line=current["items"][0]
                             await call("add_to_cart",dish_id=line["dish_id"],quantity=qty,action="set",allow_budget_override=qty>1)
@@ -203,7 +224,7 @@ async def respond(uid,token,text,emit):
                         else:
                             # Merge clarifying follow-up restrictions only if no existing cart.
                             planned,metrics=await llm_plan(text,state,p)
-                            filters={**planned,**extracted}
+                            filters=merge_search_filters(text,extracted,planned)
                             if state.get("clarify_filters") and not current["items"]:filters={**state.pop("clarify_filters"),**filters}
                             if qty>1 and "max_total" not in filters:filters["allow_budget_override"]=True
                             if filters.get("max_total",0)>p["budget"]:filters["allow_budget_override"]=True

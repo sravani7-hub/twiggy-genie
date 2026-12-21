@@ -24,7 +24,10 @@ def allergen(s: str) -> str:
     return ALLERGEN_ALIASES.get(s,s)
 def allergens(values: list[str]) -> set[str]:
     result = {allergen(v) for v in values if v.strip()}
-    if "tree nut" in result: result.add("peanut") # conservative handling of broad nut labels
+    # The official dataset distinguishes peanut and tree_nut. Only a broad
+    # unspecified "nuts" label represents both categories.
+    if any(v.strip().casefold() in {"nut","nuts"} for v in values):
+        result.update({"tree nut","peanut"})
     return result
 
 class Dish(BaseModel):

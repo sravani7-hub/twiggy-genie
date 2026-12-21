@@ -6,6 +6,8 @@ TMP=tempfile.TemporaryDirectory()
 os.environ["DATABASE_PATH"]=str(Path(TMP.name)/"test.sqlite")
 os.environ["ORDER_STEP_SECONDS"]="1"
 from twiggy import db, commerce as c
+from twiggy.agent import parse, merge_search_filters
+from twiggy.catalog import allergens
 
 class SafetyTest(unittest.TestCase):
     @classmethod
@@ -15,6 +17,30 @@ class SafetyTest(unittest.TestCase):
         self.uid=db.authenticate(db.create_user(self.p))
         self.d=c.search(self.uid,max_price=250).restaurants[0].matches[0]
         c.change_cart(self.uid,self.d.dish_id,1)
+    def test_known_dish_wins_over_inferred_filters(self):
+        message="I want spicy chicken biryani under ₹500."
+        filters=merge_search_filters(message,parse(message),{
+            "query":"spicy chicken biryani","cuisine":"Hyderabadi","restaurant_name":"Imaginary restaurant"})
+        self.assertEqual(filters,{"query":"chicken biryani","max_total":500,"spice_level":4})
+        uid=db.authenticate(db.create_user(c.Profile(city="Hyderabad",diet="nonveg",budget=500).model_dump()))
+        matches=c.search(uid,query=filters["query"],constraints=c.Constraints(max_total=filters["max_total"],spice_level=filters["spice_level"]))
+        self.assertTrue(matches.restaurants)
+        self.assertTrue(all("chicken biryani" in d.name.lower() and d.price<=500 and d.spice_level>=4 for r in matches.restaurants for d in r.matches))
+    def test_distinct_dataset_allergens_and_combined_exclusions(self):
+        filters=parse("I want veg dum biryani under ₹500 without peanuts or dairy.")
+        self.assertEqual(filters["exclude_allergens"],["dairy","peanut"])
+        self.assertEqual(allergens(["tree_nut"]),{"tree nut"})
+        self.assertEqual(allergens(["nuts"]),{"tree nut","peanut"})
+        p=c.Profile(city="Hyderabad",diet="veg",allergens=["peanut","dairy"],budget=500).model_dump()
+        uid=db.authenticate(db.create_user(p))
+        filters=merge_search_filters("I want veg dum biryani under ₹500 without peanuts or dairy.",filters,{"cuisine":"veg"})
+        matches=c.search(uid,query=filters["query"],constraints=c.Constraints(max_total=500,diet="veg",exclude_allergens=filters["exclude_allergens"]))
+        self.assertTrue(matches.restaurants)
+        dish=c.DISHES[matches.restaurants[0].matches[0].dish_id]
+        self.assertTrue(c.eligible(dish,p,c.Constraints()))
+        self.assertFalse(c.eligible(dish,{**p,"allergens":["nuts"]},c.Constraints()))
+        self.assertFalse(c.eligible(dish.model_copy(update={"allergens":["peanut"]}),p,c.Constraints()))
+        self.assertFalse(c.eligible(dish.model_copy(update={"allergens":["dairy"]}),p,c.Constraints()))
     def test_expiry(self):
         pr=c.preview(self.uid)
         with db.tx() as con:con.execute("UPDATE confirmations SET expires=? WHERE id=?",(time.time()-1,pr.confirmation_id))
