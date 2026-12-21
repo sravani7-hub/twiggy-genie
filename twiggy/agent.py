@@ -198,7 +198,7 @@ async def respond(uid,token,text,emit):
                             state["filters"]=filters;reply=await preview_text();kind="preview"
                     else:
                         specific=any(k in extracted for k in ("query","cuisine","restaurant_name","diet","max_total","max_eta_minutes","spice_level","max_spice","exclude_allergens"))
-                        if not specific and not any(w in t for w in ("lunch","dinner","breakfast","hungry","usual")):
+                        if not specific:
                             reply="What would you prefer: a cuisine, a dish, or a budget?";kind="clarify"
                         else:
                             # Merge clarifying follow-up restrictions only if no existing cart.

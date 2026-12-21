@@ -78,6 +78,11 @@ async def main():
         async def chat(message):
             r=await h.post("/api/chat",headers=auth,json={"message":message}); assert r.status_code==200
             return next(e for e in map(json.loads,r.text.splitlines()) if e["type"]=="done")
+        for vague in ("I'm hungry", "something nice", "dinner"):
+            assert (await chat(vague))["kind"]=="clarify", vague
+            assert not (await h.get("/api/cart",headers=auth)).json()["items"], vague
+            assert not (await h.get("/api/orders",headers=auth)).json(), vague
+        print("PASS ambiguous requests ask a question without staging a cart")
         assert (await chat("something spicy under 500"))["kind"]=="preview"
         assert not (await h.get("/api/orders",headers=auth)).json()
         assert (await chat("swap the paneer for something less spicy"))["kind"]=="preview"
