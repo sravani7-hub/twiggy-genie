@@ -1,0 +1,44 @@
+"""Local DB-level safety and simulator regressions, isolated temporary database."""
+import tempfile, os, sys, time, concurrent.futures, unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+TMP=tempfile.TemporaryDirectory()
+os.environ["DATABASE_PATH"]=str(Path(TMP.name)/"test.sqlite")
+os.environ["ORDER_STEP_SECONDS"]="1"
+from twiggy import db, commerce as c
+
+class SafetyTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):db.init()
+    def setUp(self):
+        self.p=c.Profile(city="Bengaluru",budget=500,allergens=["peanut"]).model_dump()
+        self.uid=db.authenticate(db.create_user(self.p))
+        self.d=c.search(self.uid,max_price=250).restaurants[0].matches[0]
+        c.change_cart(self.uid,self.d.dish_id,1)
+    def test_expiry(self):
+        pr=c.preview(self.uid)
+        with db.tx() as con:con.execute("UPDATE confirmations SET expires=? WHERE id=?",(time.time()-1,pr.confirmation_id))
+        with self.assertRaises(c.CommerceError):c.place(self.uid,pr.confirmation_id)
+    def test_concurrent_placement(self):
+        pr=c.preview(self.uid)
+        def attempt():
+            try:return bool(c.place(self.uid,pr.confirmation_id).order)
+            except c.CommerceError:return False
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool: results=list(pool.map(lambda _:attempt(),range(8)))
+        self.assertEqual(sum(results),1)
+        self.assertEqual(len(c.orders(self.uid)),1)
+    def test_lifecycle(self):
+        o=c.place(self.uid,c.preview(self.uid).confirmation_id).order
+        for i,status in enumerate(c.STEPS):
+            with db.tx() as con:con.execute("UPDATE orders SET created=? WHERE id=?",(time.time()-i-.1,o.order_id))
+            self.assertEqual(c.track(self.uid,o.order_id).status,status)
+        with self.assertRaises(c.CommerceError):c.cancel(self.uid,o.order_id)
+    def test_profile_revalidated(self):
+        pr=c.preview(self.uid)
+        with db.tx() as con:con.execute("UPDATE users SET profile=? WHERE id=?",(c.Profile(city="Mumbai").model_dump_json(),self.uid))
+        with self.assertRaises(c.CommerceError):c.place(self.uid,pr.confirmation_id)
+    def test_allergen_missing_fails_closed(self):
+        d=c.DISHES[self.d.dish_id].model_copy(update={"allergens":None})
+        self.assertFalse(c.eligible(d,self.p,c.Constraints()))
+
+if __name__=="__main__":unittest.main(verbosity=2)

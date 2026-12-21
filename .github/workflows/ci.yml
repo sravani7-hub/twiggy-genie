@@ -1,0 +1,25 @@
+name: Test Twiggy Genie
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: python scripts/download_dataset.py
+      - run: python tests/unit.py
+      - run: |
+          DATABASE_PATH=/tmp/twiggy-ci.sqlite PORT=8000 python -m uvicorn twiggy.main:app --host 127.0.0.1 --port 8000 &
+          PID=$!
+          trap 'kill $PID' EXIT
+          for i in $(seq 1 20); do
+            curl --fail -s http://127.0.0.1:8000/health && break
+            sleep 1
+          done
+          python tests/integration.py
+          python scripts/evaluate.py --output /tmp/eval-results.json

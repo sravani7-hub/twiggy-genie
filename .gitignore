@@ -1,0 +1,7 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+.DS_Store
+data/official/
