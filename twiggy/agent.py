@@ -2,7 +2,7 @@
 Optional LLM interprets unfamiliar phrasing via a planning tool, never authorizes orders.
 """
 from __future__ import annotations
-import json, re, os, asyncio
+import json, re, os, asyncio, logging
 from contextlib import asynccontextmanager
 from collections import defaultdict
 import httpx
@@ -20,6 +20,7 @@ CUISINES=sorted({r.cuisine.casefold() for r in c.RESTAURANTS.values()},key=len,r
 RESTAURANT_NAMES=sorted({r.name.casefold() for r in c.RESTAURANTS.values()},key=len,reverse=True)
 LIKE_YES=re.compile(r"^(yes|yes please|confirm|confirm order|place order|go ahead|haan|ha|ok|okay|sure)[!. ]*$",re.I)
 LOCKS=defaultdict(asyncio.Lock)
+LOGGER=logging.getLogger("twiggy.agent")
 def parse(text):
     t=text.casefold()
     out={}
@@ -73,17 +74,28 @@ async def llm_plan(text, state, profile):
         async with httpx.AsyncClient(timeout=15) as client:
             resp=await client.post(os.environ.get("LLM_BASE_URL","https://api.groq.com/openai/v1").rstrip("/")+"/chat/completions",
               headers={"Authorization":"Bearer "+key},json={"model":os.environ.get("LLM_MODEL","llama-3.3-70b-versatile"),
-              "messages":[{"role":"system","content":"Extract only explicitly stated meal search constraints in the tool. Do not invent quantities, budgets, allergies, or confirmations. Never place orders. Prior context is informational."},
+              "messages":[{"role":"system","content":"You must call interpret_order_intent exactly once. Extract only explicitly stated meal search constraints in the tool. Do not invent quantities, budgets, allergies, or confirmations. Never place orders. Prior context is informational."},
                           {"role":"user","content":json.dumps({"request":text,"context":state.get("filters",{}),"profile":{"diet":profile["diet"],"city":profile["city"]}})}],
               "tools":[{"type":"function","function":{"name":"interpret_order_intent","description":"Extract search filters from the user's words","parameters":schema}}],
-              "tool_choice":{"type":"function","function":{"name":"interpret_order_intent"}},"temperature":0})
+              "tool_choice":"required","temperature":0})
             resp.raise_for_status();body=resp.json();parsed=json.loads(body["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
             usage=body.get("usage",{});it=usage.get("prompt_tokens",0);ot=usage.get("completion_tokens",0)
             rates=[os.environ.get("LLM_INPUT_USD_PER_MILLION"),os.environ.get("LLM_OUTPUT_USD_PER_MILLION")]
             cost=(it*float(rates[0])+ot*float(rates[1]))/1e6 if all(rates) else None
             # LLM may suggest cuisine/query only. Numeric, diet/allergen constraints come from code / user text.
             return {k:v for k,v in parsed.items() if k in ("query","cuisine","restaurant_name") and isinstance(v,str) and len(v)<=100},{"input_tokens":it,"output_tokens":ot,"cost_usd":cost,"mode":"llm-tool-planner"}
-    except Exception:
+    except httpx.HTTPStatusError as exc:
+        # Never log credentials, headers, provider response text, or user messages.
+        code="unknown"
+        try:
+            candidate=exc.response.json().get("error",{}).get("code")
+            if isinstance(candidate,str) and re.fullmatch(r"[a-zA-Z0-9_-]{1,60}",candidate): code=candidate
+        except (ValueError, AttributeError, TypeError):
+            pass
+        LOGGER.warning("LLM planner HTTP error: status=%s code=%s; using safe fallback",exc.response.status_code,code)
+        return {},{"input_tokens":0,"output_tokens":0,"cost_usd":None,"mode":"fallback-after-llm-error"}
+    except Exception as exc:
+        LOGGER.warning("LLM planner error: kind=%s; using safe fallback",type(exc).__name__)
         return {},{"input_tokens":0,"output_tokens":0,"cost_usd":None,"mode":"fallback-after-llm-error"}
 
 @asynccontextmanager
