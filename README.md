@@ -20,7 +20,7 @@ python -m uvicorn twiggy.main:app --host 0.0.0.0 --port 8000
 
 Open **http://localhost:8000**. Sign up with diet, allergens, address, budget and city. Optional latitude and longitude are editable in Profile; ETA uses city-centre coordinates if not provided. API docs: `/docs`. Health: `/health` (verify **120 restaurants and 3,000 dishes** and official dataset source).
 
-The official [Twiggy Genie v1 release](https://github.com/neeraj0786/aiopen-r2-datasets/releases/tag/twiggy-v1) is downloaded with a pinned SHA-256 by the script. Its original IDs and labels are preserved. The ZIP is not duplicated in the repo. A labeled synthetic fixture exists only for offline development when the release is missing; do not use it for the competition.
+The official [Twiggy Genie v1 release](https://github.com/neeraj0786/aiopen-r2-datasets/releases/tag/twiggy-v1) is downloaded with a pinned SHA-256 by the script. Its original IDs and labels are preserved. The original release ZIP is bundled in `data/twiggy_genie_v1.zip` (unchanged, checksum verified) to avoid a CI or deployment dependency on availability of the external download. The setup script falls back to the original public release URL if the bundled file is absent. A labeled synthetic fixture exists only for offline development when the release is missing; do not use it for the competition.
 
 ### Optional real model tool calling
 
